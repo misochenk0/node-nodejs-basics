@@ -4,10 +4,12 @@ import crypto from 'node:crypto'
 
 const calculateHash = async () => {
   const filesPath = path.join(process.cwd(), 'src', 'hash', 'files', 'fileToCalculateHashFor.txt')
-  fs.readFile(filesPath, 'utf8', (err, data) => {
-    if (err) return console.error('FS operation failed')
-    const hash = crypto.createHash('sha256').update(data).digest('hex')
-    console.log(hash)
+
+  const stream  = fs.createReadStream(filesPath)
+  const hash = crypto.createHash('sha256')
+  stream.on('data', chunk => hash.update(chunk))
+  stream.on('end', () => {
+    console.log(hash.digest('hex'))
   })
 };
 
